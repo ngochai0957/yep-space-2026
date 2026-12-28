@@ -418,6 +418,7 @@ export class StorageManager {
       activeMissionThumbnailUrl: activeChallenge?.thumbnailUrl ?? null,
       activeRewardName: activeReward?.name ?? null,
       activeRewardStatus: activeReservation?.status ?? null,
+      activeReward: activeReward ?? null,
       availableChallenges: challengesDoc.data
         .filter((c) => c.active)
         .sort((a, b) => a.displayOrder - b.displayOrder),

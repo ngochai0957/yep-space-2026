@@ -174,11 +174,18 @@ export const uploadChallengeImageSchema = z.object({
   dataBase64: z.string().min(16).max(4_500_000),
 });
 
+export const rewardRaritySchema = z.enum(['COMMON', 'RARE', 'EPIC', 'LEGENDARY']);
+
 export const rewardRecordSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(160),
   description: z.string().trim().max(1000),
-  imageUrl: z.string().url().nullable(),
+  imageUrl: assetPathOrUrlSchema.nullable(),
+  rarity: rewardRaritySchema.nullable().optional(),
+  rewardCode: z.string().trim().max(80).nullable().optional(),
+  deliveryInstructions: z.string().trim().max(500).nullable().optional(),
+  revealSound: assetPathOrUrlSchema.nullable().optional(),
+  revealDurationMs: z.number().int().min(1000).max(15000).nullable().optional(),
   totalQuantity: z.number().int().nonnegative(),
   availableQuantity: z.number().int().nonnegative(),
   reservedQuantity: z.number().int().nonnegative(),
@@ -192,7 +199,12 @@ export const rewardRecordSchema = z.object({
 export const createRewardSchema = z.object({
   name: z.string().trim().min(1).max(160),
   description: z.string().trim().max(1000).optional().default(''),
-  imageUrl: z.string().url().nullable().optional().default(null),
+  imageUrl: assetPathOrUrlSchema.nullable().optional().default(null),
+  rarity: rewardRaritySchema.nullable().optional().default(null),
+  rewardCode: z.string().trim().max(80).nullable().optional().default(null),
+  deliveryInstructions: z.string().trim().max(500).nullable().optional().default(null),
+  revealSound: assetPathOrUrlSchema.nullable().optional().default(null),
+  revealDurationMs: z.number().int().min(1000).max(15000).nullable().optional().default(null),
   totalQuantity: z.number().int().positive(),
   active: z.boolean().optional().default(true),
 });
@@ -311,7 +323,12 @@ export const updateEventConfigSchema = z.object({
 export const updateRewardSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   description: z.string().trim().max(1000).optional(),
-  imageUrl: z.string().url().nullable().optional(),
+  imageUrl: assetPathOrUrlSchema.nullable().optional(),
+  rarity: rewardRaritySchema.nullable().optional(),
+  rewardCode: z.string().trim().max(80).nullable().optional(),
+  deliveryInstructions: z.string().trim().max(500).nullable().optional(),
+  revealSound: assetPathOrUrlSchema.nullable().optional(),
+  revealDurationMs: z.number().int().min(1000).max(15000).nullable().optional(),
   totalQuantity: z.number().int().nonnegative().optional(),
   active: z.boolean().optional(),
 });

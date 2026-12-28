@@ -27,6 +27,8 @@ export type RewardStatus = 'AVAILABLE' | 'RESERVED' | 'REVEALED' | 'AWARDED';
 
 export type RewardReservationStatus = 'RESERVED' | 'REVEALED' | 'AWARDED';
 
+export type RewardRarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+
 export type ParticipationStatus = 'ELIGIBLE' | 'IN_PROGRESS' | 'COMPLETED';
 
 export type SceneCode =
@@ -183,6 +185,11 @@ export interface RewardRecord {
   name: string;
   description: string;
   imageUrl: string | null;
+  rarity?: RewardRarity | null;
+  rewardCode?: string | null;
+  deliveryInstructions?: string | null;
+  revealSound?: string | null;
+  revealDurationMs?: number | null;
   totalQuantity: number;
   availableQuantity: number;
   reservedQuantity: number;
@@ -373,6 +380,7 @@ export interface PresentationSnapshot {
   activeMissionThumbnailUrl?: string | null;
   activeRewardName: string | null;
   activeRewardStatus: RewardReservationStatus | null;
+  activeReward?: RewardRecord | null;
   availableChallenges: ChallengeRecord[];
   availableRewards: RewardRecord[];
   top3Ranking: RankingEntry[];

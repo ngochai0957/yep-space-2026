@@ -106,3 +106,57 @@ body {
 .animate-orbital-reverse {
   animation: orbital-spin 42s linear infinite reverse;
 }
+
+
+/* ---------- Welcome / Waiting scene ---------- */
+@keyframes welcome-nebula-drift {
+  0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-0.6%, 0.4%, 0); }
+}
+@keyframes welcome-glow-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+@keyframes welcome-logo-reveal {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes welcome-panel-pulse {
+  0%, 100% { box-shadow: inset 0 0 28px rgba(0,229,255,0.07), 0 0 0 rgba(0,229,255,0); border-color: rgba(0,229,255,0.35); }
+  50% { box-shadow: inset 0 0 44px rgba(217,70,239,0.12), 0 0 0 rgba(217,70,239,0); border-color: rgba(217,70,239,0.5); }
+}
+@keyframes welcome-edge-sweep {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.welcome-arena { transition: opacity 700ms ease, transform 700ms ease; }
+.welcome-arena.welcome-leaving { opacity: 0; transform: scale(1.02); }
+.welcome-nebula { animation: welcome-nebula-drift 40s ease-in-out infinite; will-change: transform; }
+.welcome-nebula-glow {
+  background: radial-gradient(ellipse at 25% 40%, rgba(139,92,246,0.22), rgba(57,123,255,0.1) 45%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: welcome-glow-breathe 14s ease-in-out infinite;
+}
+.welcome-atmosphere {
+  background: radial-gradient(ellipse at 45% 50%, rgba(0,229,255,0.16), rgba(57,123,255,0.08) 50%, transparent 72%);
+  filter: blur(24px);
+  animation: welcome-glow-breathe 18s ease-in-out infinite;
+}
+.welcome-logo { animation: welcome-logo-reveal 1400ms ease-out both; }
+.welcome-panel {
+  background: linear-gradient(180deg, rgba(10,16,32,0.78), rgba(16,26,53,0.62));
+  border: 1px solid rgba(0,229,255,0.35);
+  animation: welcome-panel-pulse 5s ease-in-out infinite;
+}
+.welcome-panel-edge {
+  background: linear-gradient(90deg, transparent, #00e5ff, #d946ef, transparent);
+  animation: welcome-edge-sweep 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-arena { transition: opacity 150ms linear; }
+  .welcome-arena.welcome-leaving { transform: none; }
+  .welcome-nebula, .welcome-nebula-glow, .welcome-atmosphere,
+  .welcome-logo, .welcome-panel, .welcome-panel-edge { animation: none !important; }
+}

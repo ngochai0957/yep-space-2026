@@ -54,6 +54,23 @@ export class GalacticAudioManager {
     osc.stop(now + 0.35);
   }
 
+  playRevealSound(soundUrl?: string | null): void {
+    if (this.muted) return;
+    if (!soundUrl) {
+      this.playCue('reward');
+      return;
+    }
+    try {
+      const audio = new Audio(soundUrl);
+      audio.volume = this.volume;
+      void audio.play().catch(() => {
+        this.playCue('reward');
+      });
+    } catch {
+      this.playCue('reward');
+    }
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     const Ctor =

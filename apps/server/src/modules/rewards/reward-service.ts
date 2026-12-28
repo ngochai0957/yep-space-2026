@@ -39,6 +39,11 @@ export class RewardService {
     name: string;
     description?: string;
     imageUrl?: string | null;
+    rarity?: RewardRecord['rarity'];
+    rewardCode?: string | null;
+    deliveryInstructions?: string | null;
+    revealSound?: string | null;
+    revealDurationMs?: number | null;
     totalQuantity: number;
     active?: boolean;
   }): Promise<RewardRecord> {
@@ -48,6 +53,11 @@ export class RewardService {
       name: input.name,
       description: input.description ?? '',
       imageUrl: input.imageUrl ?? null,
+      rarity: input.rarity ?? null,
+      rewardCode: input.rewardCode ?? null,
+      deliveryInstructions: input.deliveryInstructions ?? null,
+      revealSound: input.revealSound ?? null,
+      revealDurationMs: input.revealDurationMs ?? null,
       totalQuantity: input.totalQuantity,
       availableQuantity: input.totalQuantity,
       reservedQuantity: 0,
@@ -75,6 +85,11 @@ export class RewardService {
       name: string;
       description: string;
       imageUrl: string | null;
+      rarity: RewardRecord['rarity'];
+      rewardCode: string | null;
+      deliveryInstructions: string | null;
+      revealSound: string | null;
+      revealDurationMs: number | null;
       totalQuantity: number;
       active: boolean;
     }>,
@@ -102,6 +117,15 @@ export class RewardService {
         name: patch.name ?? existing.name,
         description: patch.description ?? existing.description,
         imageUrl: patch.imageUrl !== undefined ? patch.imageUrl : existing.imageUrl,
+        rarity: patch.rarity !== undefined ? patch.rarity : existing.rarity,
+        rewardCode: patch.rewardCode !== undefined ? patch.rewardCode : existing.rewardCode,
+        deliveryInstructions:
+          patch.deliveryInstructions !== undefined
+            ? patch.deliveryInstructions
+            : existing.deliveryInstructions,
+        revealSound: patch.revealSound !== undefined ? patch.revealSound : existing.revealSound,
+        revealDurationMs:
+          patch.revealDurationMs !== undefined ? patch.revealDurationMs : existing.revealDurationMs,
         active: patch.active ?? existing.active,
         totalQuantity: nextTotal,
         availableQuantity: nextTotal - committedCount,

@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { AlertOctagon, Volume2, VolumeX } from 'lucide-react';
+import { GalacticLootSelectionArena } from '../../components/galactic-loot/GalacticLootSelectionArena';
+import { GalacticRewardRevealArena } from '../../components/galactic-loot/GalacticRewardRevealArena';
 import { HeroSelectionArena } from '../../components/hero-summoning/HeroSelectionArena';
 import { MissionConfirmedArena } from '../../components/mission-selection/MissionConfirmedArena';
 import { MissionSelectionArena } from '../../components/mission-selection/MissionSelectionArena';
+import { WelcomeWaitingArena } from '../../components/welcome/WelcomeWaitingArena';
 import { GalacticStageCanvas } from '../../components/three/GalacticStageCanvas';
 import { CosmicBackground } from '../../components/ui/CosmicBackground';
 import { LoadingState } from '../../components/ui/FeedbackStates';
@@ -31,8 +34,31 @@ export function PresentationPage() {
     currentScene === 'HERO_SUMMONING' || currentScene === 'HERO_ARRIVAL';
   const isMissionSelectionScene = currentScene === 'MISSION_SELECTION';
   const isMissionConfirmedScene = currentScene === 'MISSION_EXECUTION';
+  const isLootSelectionScene = currentScene === 'GALACTIC_LOOT_SELECTION';
+  const isRewardRevealScene = currentScene === 'REWARD_REVEAL';
+  const isWelcomeScene = currentScene === 'MISSION_INITIALIZATION';
   const isFullBleedArena =
-    isHeroArenaScene || isMissionSelectionScene || isMissionConfirmedScene;
+    isHeroArenaScene ||
+    isMissionSelectionScene ||
+    isMissionConfirmedScene ||
+    isLootSelectionScene ||
+    isRewardRevealScene ||
+    isWelcomeScene;
+
+  // Keep the Welcome overlay mounted briefly after the Admin advances the scene so it can fade out.
+  const [welcomeLeaving, setWelcomeLeaving] = useState(false);
+  const prevSceneRef = useRef(currentScene);
+  useEffect(() => {
+    const prev = prevSceneRef.current;
+    prevSceneRef.current = currentScene;
+    if (prev !== 'MISSION_INITIALIZATION' || currentScene === 'MISSION_INITIALIZATION') {
+      return undefined;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setWelcomeLeaving(true);
+    const timer = window.setTimeout(() => setWelcomeLeaving(false), reduced ? 160 : 760);
+    return () => window.clearTimeout(timer);
+  }, [currentScene]);
 
   useEffect(() => {
     if (isEmergencyPaused) {
@@ -64,6 +90,18 @@ export function PresentationPage() {
         />
       )}
 
+      {/* Welcome / Waiting scene (data-driven; fades out when Admin advances the scene) */}
+      {(isWelcomeScene || welcomeLeaving) && (
+        <WelcomeWaitingArena
+          snapshot={presentation}
+          socketConnected={socketConnected}
+          muted={muted}
+          onToggleAudio={toggleAudio}
+          isPreview={isPreview}
+          leaving={!isWelcomeScene}
+        />
+      )}
+
       {/* Redesigned Galactic Hero Selection Arena for HERO_SUMMONING & HERO_ARRIVAL */}
       {presentation && isHeroArenaScene && (
         <HeroSelectionArena snapshot={presentation} isPreview={isPreview} />
@@ -82,13 +120,28 @@ export function PresentationPage() {
         <MissionConfirmedArena snapshot={presentation} />
       )}
 
+      {/* AAA Galactic Loot Selection & Lock-In Arena for GALACTIC_LOOT_SELECTION */}
+      {presentation && isLootSelectionScene && (
+        <GalacticLootSelectionArena
+          snapshot={presentation}
+          onRefresh={() => refreshPresentation(eventCode)}
+        />
+      )}
+
+      {/* AAA Galactic Reward Reveal & Confirmation Arena for REWARD_REVEAL */}
+      {presentation && isRewardRevealScene && (
+        <GalacticRewardRevealArena snapshot={presentation} />
+      )}
+
       <div
         className={`relative z-20 flex h-screen w-screen flex-col justify-between p-6 sm:p-10 ${
           isEmergencyPaused ? 'pointer-events-none' : ''
         } ${isFullBleedArena ? 'pointer-events-none' : ''}`}
       >
         {/* PERSISTENT SUBTLE COSMIC HUD (Top) */}
-        <header className="flex items-center justify-between">
+        <header
+          className={`flex items-center justify-between ${isWelcomeScene ? 'invisible' : ''}`}
+        >
           <div className="flex items-center gap-3">
             <span className="h-2.5 w-2.5 rounded-full bg-[#00E5FF] shadow-[0_0_12px_#00E5FF]" />
             <span className="font-display text-xs font-bold tracking-[0.26em] text-[#F5F8FF]/90 uppercase sm:text-sm">

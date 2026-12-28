@@ -23,6 +23,7 @@ import type {
   ParticipantRecord,
   PresentationSnapshot,
   RankingEntry,
+  RewardRarity,
   ReportsSummary,
   RewardRecord,
   RewardReservationRecord,
@@ -367,9 +368,22 @@ export function listRewards(): Promise<RewardRecord[]> {
   return requestJson<RewardRecord[]>(API_ROUTES.REWARDS);
 }
 
+export interface RewardMutationInput {
+  name: string;
+  description?: string;
+  imageUrl?: string | null;
+  rarity?: RewardRarity | null;
+  rewardCode?: string | null;
+  deliveryInstructions?: string | null;
+  revealSound?: string | null;
+  revealDurationMs?: number | null;
+  totalQuantity: number;
+  active?: boolean;
+}
+
 export function createReward(
   csrfToken: string,
-  input: { name: string; description?: string; totalQuantity: number; active?: boolean },
+  input: RewardMutationInput,
 ): Promise<RewardRecord> {
   return requestJson<RewardRecord>(API_ROUTES.REWARDS, {
     method: 'POST',
@@ -381,7 +395,7 @@ export function createReward(
 export function updateReward(
   csrfToken: string,
   id: string,
-  patch: Partial<{ name: string; description: string; totalQuantity: number; active: boolean }>,
+  patch: Partial<RewardMutationInput>,
 ): Promise<RewardRecord> {
   return requestJson<RewardRecord>(`${API_ROUTES.REWARDS}/${encodeURIComponent(id)}`, {
     method: 'PATCH',
